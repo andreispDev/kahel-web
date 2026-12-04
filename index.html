@@ -1,18 +1,63 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-PH">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kahel: offline budget, notes and grocery list app for Android</title>
+    <meta
+      name="description"
+      content="Kahel is a free Android app for your payday plan, grocery runs and everyday notes. Plan the whole year's budget, price your buy list and keep checklists. No account, works offline."
+    />
+    <meta name="author" content="Andrei Portugal" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+
     <meta name="theme-color" content="#FF6A1F" />
-    <title>Kahel: budget, notes and buy lists that work offline</title>
-    <meta name="description" content="Kahel is a free Android app for your payday plan, grocery runs and everyday notes. Everything stays on your phone: no account, no internet needed." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Kahel" />
+    <meta property="og:locale" content="en_PH" />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
     <meta property="og:title" content="Kahel: budget, notes and buy lists that work offline" />
-    <meta property="og:description" content="Plan your peso, price your grocery list and keep notes, all on your phone." />
-    <meta property="og:image" content="/media/kahel-demo-poster.jpg" />
+    <meta property="og:description" content="Plan your payday, price your grocery list and keep notes, all on your phone. Free for Android, no account needed." />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Kahel app home screen showing money left this month, on an orange background" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Kahel: budget, notes and buy lists that work offline" />
+    <meta name="twitter:description" content="Plan your payday, price your grocery list and keep notes, all on your phone." />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og.png" />
+
+    <link rel="preload" as="image" href="/media/kahel-demo-poster.webp" type="image/webp" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "MobileApplication",
+        "name": "Kahel",
+        "description": "Offline budget planner, notes and grocery buy lists for Android. No account needed.",
+        "operatingSystem": "Android 7.0 or later",
+        "applicationCategory": "FinanceApplication",
+        "inLanguage": "en",
+        "url": "%VITE_SITE_URL%/",
+        "image": "%VITE_SITE_URL%/og.png",
+        "screenshot": "%VITE_SITE_URL%/screens/home.webp",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "PHP" },
+        "author": { "@type": "Person", "name": "Andrei Portugal" }
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><!--app--></div>
+    <noscript>
+      <p style="padding: 1rem; font-family: sans-serif">
+        Kahel is a free offline Android app for budgets, notes and buy lists. Turn on JavaScript to watch the demo.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

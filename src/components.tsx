@@ -45,8 +45,20 @@ export function Phone({ children, tilt = 0, className = '' }: { children: ReactN
   )
 }
 
-export function Shot({ name, alt }: { name: string; alt: string }) {
-  return <img src={`/screens/${name}.png`} alt={alt} width={780} height={1688} loading="lazy" decoding="async" />
+/** A screenshot in two sizes; the browser picks the small one on phones. */
+export function Shot({ name, alt, sizes = '(max-width: 860px) 240px, 280px', eager = false }: { name: string; alt: string; sizes?: string; eager?: boolean }) {
+  return (
+    <img
+      src={`/screens/${name}.webp`}
+      srcSet={`/screens/${name}-420.webp 420w, /screens/${name}.webp 780w`}
+      sizes={sizes}
+      alt={alt}
+      width={780}
+      height={1688}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  )
 }
 
 /** The recording opens on a blank page for a split second; the app's splash starts here. */
@@ -105,7 +117,7 @@ export function DemoVideo({
     <video
       ref={ref}
       src="/media/kahel-demo.webm"
-      poster="/media/kahel-demo-poster.jpg"
+      poster="/media/kahel-demo-poster.webp"
       muted
       playsInline
       controls={controls}
