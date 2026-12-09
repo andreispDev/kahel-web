@@ -24,18 +24,15 @@ export function SiteNav() {
     <div className={`site-nav ${solid ? 'is-solid' : ''}`}>
       <nav className="nav wrap" aria-label="Main">
         <a className="brand" href="#top" aria-label="Kahel home">
-          <span className="brand__mark">
-            <Logo size={34} tone="white" />
-            <Logo size={34} />
-          </span>
+          <Logo size={30} />
           <span>Kahel</span>
         </a>
         <div className="nav__links">
-          <a href="#features">What it does</a>
+          <a href="#features">Features</a>
           <a href="#demo">Demo</a>
           <a href="#pricing">Pricing</a>
-          <a className="nav__cta" href="#download">Get the app</a>
         </div>
+        <a className="pill pill--light pill--small" href="#download">Get the app</a>
       </nav>
     </div>
   )

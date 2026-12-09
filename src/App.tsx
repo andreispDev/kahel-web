@@ -3,7 +3,6 @@ import {
   CalendarRange,
   Check,
   CircleCheck,
-  CloudOff,
   Download,
   FolderDown,
   Hand,
@@ -23,49 +22,6 @@ import { useStats } from './useStats'
 
 /** Where the APK lives. Drop the file from your EAS build into /public as kahel.apk, or paste the EAS link here. */
 const APK_URL = '/kahel.apk'
-
-const features: { shot: string; alt: string; icon: LucideIcon; title: string; body: string; points: string[] }[] = [
-  {
-    shot: 'home',
-    icon: Wallet,
-    alt: 'Kahel home screen showing ₱16,111 left to spend in December, with the dog mascot giving a tip',
-    title: 'See what’s left before you spend it',
-    body: 'Your home screen opens on one number: what you can still spend this month. Log an expense in two taps and it updates on the spot.',
-    points: ['Today’s spending and this month’s at a glance', 'A friendly pup with tips based on your numbers'],
-  },
-  {
-    shot: 'yearplan-math',
-    icon: CalendarRange,
-    alt: 'Year report card listing deductions, savings and budget with ₱55,200 free money for the year',
-    title: 'Plan the whole year once',
-    body: 'Set up your usual month (pay, SSS, PhilHealth, Pag-IBIG, savings, bills) and Kahel copies it to all twelve. Change one month for the 13th month pay or a birthday, and the year adds itself up.',
-    points: ['Take-home pay worked out for you', 'See your free money for every month'],
-  },
-  {
-    shot: 'list-detail',
-    icon: ShoppingBasket,
-    alt: 'Grocery run buy list with a ₱2,500 budget, ₱1,432 remaining and items like chicken and coffee',
-    title: 'Price your grocery list before you leave the house',
-    body: 'Give a list a budget, add what you need with prices, and tick things off at the store. You’ll know if you’re over before you reach the counter.',
-    points: ['Quantity × price, totalled as you go', 'Separate lists for groceries, gifts, school supplies'],
-  },
-  {
-    shot: 'note-editor',
-    icon: NotebookPen,
-    alt: 'Payday plan note with checkboxes, two already ticked',
-    title: 'Notes that work like a checklist',
-    body: 'Write plain notes, or turn lines into checkboxes, bullets and numbered steps. Add a photo or a quick drawing when words aren’t enough.',
-    points: ['Pin the notes you need most', 'Search everything you’ve written'],
-  },
-  {
-    shot: 'longpress',
-    icon: Hand,
-    alt: 'Long-press menu on a grocery item with Edit, Mark as bought, Duplicate and Remove',
-    title: 'Hold anything for more',
-    body: 'Press and hold a note, list, item or expense to edit, duplicate, pin or delete it. Anything you delete asks first.',
-    points: ['Same menu everywhere in the app', 'No hidden swipe gestures to learn'],
-  },
-]
 
 const chapters = [
   { t: VIDEO_START, label: 'Opening the app' },
@@ -92,10 +48,17 @@ const gallery = [
   ['settings', 'Pick your pup'],
 ] as const
 
-const promises: { icon: LucideIcon; title: string; body: string }[] = [
-  { icon: UserRoundX, title: 'No account to make', body: 'Open the app and start. There’s no sign-up, no email, no password to forget.' },
-  { icon: WifiOff, title: 'Works without signal', body: 'In the grocery aisle, on the MRT, in the province. Kahel never needs the internet.' },
-  { icon: FolderDown, title: 'A backup you keep', body: 'Save everything to a file in Google Drive or Messenger, and bring it back on a new phone.' },
+const reasons: { icon: LucideIcon; tint: string; title: string; body: string }[] = [
+  { icon: UserRoundX, tint: 'orange', title: 'No account to make', body: 'Open the app and start. There’s no sign-up, no email, no password to forget.' },
+  { icon: WifiOff, tint: 'green', title: 'Works without signal', body: 'In the grocery aisle, on the MRT, in the province. Kahel never needs the internet.' },
+  { icon: FolderDown, tint: 'peach', title: 'A backup you keep', body: 'Save everything to a file in Google Drive or Messenger, and bring it back on a new phone.' },
+]
+
+const groceries = [
+  { name: 'Rice, 5 kg', price: '₱379', done: true },
+  { name: 'Chicken', price: '₱689', done: true },
+  { name: 'Coffee', price: '₱459', done: false },
+  { name: 'Eggs, 1 tray', price: '₱240', done: false },
 ]
 
 const fmt = (t: number) => {
@@ -103,6 +66,18 @@ const fmt = (t: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 const delay = (ms: number) => ({ '--d': `${ms}ms` }) as CSSProperties
+
+function BentoHead({ icon: Icon, title, body }: { icon: LucideIcon; title: string; body: string }) {
+  return (
+    <div className="bento__head">
+      <span className="bento__icon" aria-hidden="true">
+        <Icon size={20} strokeWidth={2.2} />
+      </span>
+      <h3>{title}</h3>
+      <p>{body}</p>
+    </div>
+  )
+}
 
 export default function App() {
   useReveal()
@@ -131,103 +106,202 @@ export default function App() {
       <a className="skip" href="#main">Skip to content</a>
       <SiteNav />
 
-      <header className="hero">
-        {/* Slow, soft shapes behind everything; purely decorative. */}
-        <div className="hero__blobs" aria-hidden="true">
-          <span className="blob blob--a" />
-          <span className="blob blob--b" />
-          <span className="blob blob--c" />
+      <header className="hero" id="top">
+        <div className="hero__glow" aria-hidden="true" />
+
+        <div className="hero__intro wrap">
+          <p className="wordmark rise" aria-hidden="true">kahel</p>
+          <h1 className="rise" style={delay(120)}>
+            <span className="hero__light">Budget, notes and buy lists that work</span>{' '}
+            <span className="hero__bold">
+              <Marked delay={800}>in two taps</Marked> and <Marked delay={1400} variant={1}>without signal</Marked>
+            </span>
+          </h1>
+          <div className="hero__actions rise" style={delay(240)}>
+            <a className="pill pill--light" href="#download">
+              <Download size={18} aria-hidden /> Download for Android
+            </a>
+            <a className="pill pill--dark" href="#demo">
+              <Play size={16} aria-hidden /> Watch the demo
+            </a>
+          </div>
+          <p className="hero__note rise" style={delay(320)}>
+            Free while in preview. No account, no internet needed. Android 7 or newer.
+          </p>
         </div>
 
-
-        <div className="hero__body wrap" id="top">
-          <div className="hero__copy">
-            <h1 className="rise" style={delay(0)}>
-              Budget, notes and buy lists that work <Marked delay={650}>in two taps</Marked> and{' '}
-              <Marked delay={1250} variant={1}>without signal</Marked>.
-            </h1>
-            <p className="hero__lede rise" style={delay(120)}>
-              Kahel is a free Android app for your payday plan, grocery runs and everyday notes. Everything stays on your
-              phone. No account, no internet needed.
-            </p>
-            <div className="hero__actions rise" style={delay(220)}>
-              <a className="btn btn--dark" href="#download">
-                <Download size={19} aria-hidden /> Download for Android
-              </a>
-              <a className="btn btn--ghost" href="#demo">
-                <Play size={17} aria-hidden /> Watch the demo
-              </a>
+        <div className="hero__stage wrap">
+          {/* Live-looking app pieces either side of the phone. Decorative: the video shows the real thing. */}
+          <div className="float float--left" aria-hidden="true">
+            <div className="mini mini--money">
+              <div className="mini__top">
+                <span className="mini__tag">December</span>
+                <Wallet size={18} />
+              </div>
+              <p className="mini__label">Left to spend</p>
+              <p className="mini__big">₱16,111</p>
+              <div className="mini__bar"><span style={{ width: '64%' }} /></div>
+              <div className="mini__split">
+                <span>Income <b>₱25,000</b></span>
+                <span>Spent <b>₱8,889</b></span>
+              </div>
             </div>
-            <ul className="hero__facts rise" style={delay(320)}>
-              <li><Check size={16} aria-hidden /> Free while in preview</li>
-              <li><Check size={16} aria-hidden /> No sign-up</li>
-              <li><Check size={16} aria-hidden /> Works offline</li>
-            </ul>
+            <div className="mini mini--tip">
+              <span className="mini__pup"><Logo size={22} tone="white" /></span>
+              <p>You still have ₱16,111 to spend this month. Nice pacing!</p>
+            </div>
           </div>
 
-          <div className="stage rise" style={delay(200)}>
-            <div className="stage__halo" aria-hidden="true" />
-            <div className="stage__ring" aria-hidden="true" />
-            <div className="stage__float">
-              <Phone tilt={-4} className="stage__phone">
-                <DemoVideo autoPlay />
-              </Phone>
-            </div>
-            <div className="chip chip--money" aria-hidden="true">
-              <span className="chip__icon"><Wallet size={18} /></span>
-              <span><b>₱16,111</b> left this month</span>
-            </div>
-            <div className="chip chip--offline" aria-hidden="true">
-              <span className="chip__icon chip__icon--dark"><CloudOff size={18} /></span>
-              <span>No signal? <b>Still works</b></span>
-            </div>
-            <div className="chip chip--list" aria-hidden="true">
-              <span className="chip__icon chip__icon--green"><CircleCheck size={18} /></span>
-              <span>Chicken <b>bought</b></span>
+          <div className="hero__phone">
+            <Phone>
+              <DemoVideo autoPlay />
+            </Phone>
+          </div>
+
+          <div className="float float--right" aria-hidden="true">
+            <span className="mini mini--badge"><WifiOff size={14} /> Saved offline</span>
+            <div className="mini mini--list">
+              <div className="mini__top">
+                <b>Grocery run</b>
+                <span className="mini__tag mini__tag--green">₱1,432 left</span>
+              </div>
+              <ul>
+                {groceries.map((g) => (
+                  <li key={g.name} className={g.done ? 'is-done' : ''}>
+                    <span className="mini__check">{g.done && <Check size={12} strokeWidth={3.5} />}</span>
+                    <span className="mini__item">{g.name}</span>
+                    <span>{g.price}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mini__bar"><span style={{ width: '43%' }} /></div>
             </div>
           </div>
         </div>
-
-        <svg className="hero__wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 50 C 240 95, 480 95, 720 55 S 1200 5, 1440 45 L1440 90 L0 90 Z" />
-        </svg>
       </header>
 
       <main id="main">
-        <StatsBar stats={stats} failed={failed} liked={liked} onLike={like} />
+        <div className="panel">
+          <StatsBar stats={stats} failed={failed} liked={liked} onLike={like} />
 
-        <section className="features wrap" id="features" aria-labelledby="features-title">
-          <div data-reveal>
-            <h2 id="features-title" className="section-title">Made for the way you already handle money</h2>
-            <p className="section-lede">
-              Kahel puts the three things you check every payday in one place: how much is left, what you need to buy,
-              and the notes you keep forgetting.
-            </p>
-          </div>
-          {features.map((f, i) => {
-            const Icon = f.icon
-            return (
-              <article className={`feature ${i % 2 ? 'feature--flip' : ''}`} key={f.shot}>
-                <div className="feature__visual" data-reveal>
-                  <span className="feature__blob" aria-hidden="true" />
-                  <Phone tilt={i % 2 ? 3 : -3} className="feature__phone">
-                    <Shot name={f.shot} alt={f.alt} sizes="(max-width: 860px) 66vw, 280px" />
-                  </Phone>
-                </div>
-                <div className="feature__text" data-reveal style={delay(120)}>
-                  <span className="feature__icon" aria-hidden="true"><Icon size={24} strokeWidth={2.2} /></span>
-                  <h3>{f.title}</h3>
-                  <p>{f.body}</p>
-                  <ul>
-                    {f.points.map((p) => (
-                      <li key={p}><Check size={18} strokeWidth={3} aria-hidden /> {p}</li>
-                    ))}
-                  </ul>
+          <section className="features wrap" id="features" aria-labelledby="features-title">
+            <div className="bento">
+              <div className="bento__intro" data-reveal>
+                <h2 id="features-title" className="section-title">
+                  Check your money.
+                  <br />
+                  Plan the year.
+                  <br />
+                  Shop on budget.
+                </h2>
+                <p className="section-lede">
+                  Kahel puts the three things you check every payday in one place: how much is left, what you need to
+                  buy, and the notes you keep forgetting.
+                </p>
+              </div>
+
+              <article className="bento__card bento__card--home" data-reveal style={delay(80)}>
+                <BentoHead
+                  icon={Wallet}
+                  title="See what’s left before you spend it"
+                  body="Home opens on one number: what you can still spend this month. Log an expense in two taps."
+                />
+                <div className="bento__shot bento__shot--bottom">
+                  <Shot name="home" alt="Kahel home screen showing ₱16,111 left to spend in December" sizes="(max-width: 860px) 70vw, 300px" />
                 </div>
               </article>
-            )
-          })}
-        </section>
+
+              <article className="bento__card bento__card--list" data-reveal style={delay(140)}>
+                <BentoHead
+                  icon={ShoppingBasket}
+                  title="Price your grocery list first"
+                  body="Give a list a budget, add prices, tick things off at the store."
+                />
+                <div className="bento__ui" aria-hidden="true">
+                  <div className="mini__top">
+                    <b>Grocery run</b>
+                    <span className="mini__tag">₱2,500 budget</span>
+                  </div>
+                  <ul className="bento__rows">
+                    {groceries.slice(0, 3).map((g) => (
+                      <li key={g.name} className={g.done ? 'is-done' : ''}>
+                        <span className="mini__check">{g.done && <Check size={12} strokeWidth={3.5} />}</span>
+                        <span className="mini__item">{g.name}</span>
+                        <span>{g.price}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="bento__total">
+                    <span>Remaining</span>
+                    <b>₱1,432</b>
+                  </div>
+                </div>
+              </article>
+
+              <article className="bento__card bento__card--hold" data-reveal style={delay(200)}>
+                <BentoHead
+                  icon={Hand}
+                  title="Hold anything for more"
+                  body="Press and hold a note, list, item or expense to edit, duplicate, pin or delete it."
+                />
+                <div className="bento__actions" aria-hidden="true">
+                  <span>Edit</span>
+                  <span className="is-on"><CircleCheck size={15} /> Mark as bought</span>
+                  <span>Duplicate</span>
+                  <span className="is-danger">Remove</span>
+                </div>
+              </article>
+
+              <article className="bento__card bento__card--year" data-reveal style={delay(120)}>
+                <BentoHead
+                  icon={CalendarRange}
+                  title="Plan the whole year once"
+                  body="Set your usual month (pay, SSS, PhilHealth, Pag-IBIG, bills) and Kahel copies it to all twelve. Change one month for the 13th month pay and the year adds itself up."
+                />
+                <div className="bento__pair">
+                  <div className="bento__shot">
+                    <Shot name="yearplan" alt="Year plan with twelve month tiles and money left in each" sizes="(max-width: 860px) 42vw, 200px" />
+                  </div>
+                  <div className="bento__shot bento__shot--low">
+                    <Shot name="yearplan-math" alt="Year report with deductions, savings and ₱55,200 free money" sizes="(max-width: 860px) 42vw, 200px" />
+                  </div>
+                </div>
+              </article>
+
+              <article className="bento__card bento__card--notes" data-reveal style={delay(180)}>
+                <BentoHead
+                  icon={NotebookPen}
+                  title="Notes that work like a checklist"
+                  body="Checkboxes, bullets and steps, plus a photo or quick drawing when words aren’t enough."
+                />
+                <div className="bento__shot bento__shot--side">
+                  <Shot name="note-editor" alt="Payday plan note with checkboxes, two already ticked" sizes="(max-width: 860px) 60vw, 240px" />
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <section className="reasons wrap" aria-labelledby="reasons-title">
+            <div className="reasons__intro" data-reveal>
+              <h2 id="reasons-title" className="section-title">Your money stays on your phone</h2>
+              <p className="section-lede">Kahel was built for people who budget on the go, often without data.</p>
+            </div>
+            <dl className="reasons__list">
+              {reasons.map((r, i) => {
+                const Icon = r.icon
+                return (
+                  <div key={r.title} data-reveal style={delay(i * 110)}>
+                    <span className={`reasons__icon reasons__icon--${r.tint}`} aria-hidden="true">
+                      <Icon size={20} strokeWidth={2.2} />
+                    </span>
+                    <dt>{r.title}</dt>
+                    <dd>{r.body}</dd>
+                  </div>
+                )
+              })}
+            </dl>
+          </section>
+        </div>
 
         <section className="demo" id="demo" aria-labelledby="demo-title">
           <div className="wrap demo__grid">
@@ -259,73 +333,53 @@ export default function App() {
         </section>
 
         <section className="gallery" aria-labelledby="gallery-title">
-          <div className="wrap" data-reveal>
+          <div className="wrap gallery__head" data-reveal>
             <h2 id="gallery-title" className="section-title">Every screen, as it looks today</h2>
             <p className="section-lede">Twelve screens from the current build. Hover to pause, or tap one to look closer.</p>
           </div>
           <Carousel items={gallery} />
         </section>
 
-        <section className="private wrap" aria-labelledby="private-title">
-          <h2 id="private-title" className="section-title" data-reveal>Your money stays on your phone</h2>
-          <dl className="private__list">
-            {promises.map((p, i) => {
-              const Icon = p.icon
-              return (
-                <div key={p.title} data-reveal style={delay(i * 110)}>
-                  <span className="private__icon" aria-hidden="true"><Icon size={26} strokeWidth={2} /></span>
-                  <dt>{p.title}</dt>
-                  <dd>{p.body}</dd>
-                </div>
-              )
-            })}
-          </dl>
-        </section>
-
-        <section className="pricing" id="pricing" aria-labelledby="pricing-title">
-          <div className="wrap">
-            <div data-reveal>
-              <h2 id="pricing-title" className="section-title">Pricing is on its way</h2>
-              <p className="section-lede">
-                Kahel is free while it’s in preview. Here’s the shape we’re considering. Prices and features aren’t
-                final, and anything you’ve already saved stays yours either way.
-              </p>
+        <section className="pricing wrap" id="pricing" aria-labelledby="pricing-title">
+          <div data-reveal>
+            <h2 id="pricing-title" className="section-title">Pricing is on its way</h2>
+            <p className="section-lede">
+              Kahel is free while it’s in preview. Here’s the shape we’re considering. Prices and features aren’t final,
+              and anything you’ve already saved stays yours either way.
+            </p>
+          </div>
+          <div className="plans">
+            <div className="plan" data-reveal>
+              <h3>Free</h3>
+              <p className="plan__price">₱0</p>
+              <ul>
+                <li><Check size={18} strokeWidth={3} aria-hidden /> Budget, year plan and buy lists</li>
+                <li><Check size={18} strokeWidth={3} aria-hidden /> Notes with checklists and drawings</li>
+                <li><Check size={18} strokeWidth={3} aria-hidden /> Backup to a file</li>
+              </ul>
             </div>
-            <div className="plans">
-              <div className="plan" data-reveal>
-                <h3>Free</h3>
-                <p className="plan__price">₱0</p>
-                <ul>
-                  <li><Check size={18} strokeWidth={3} aria-hidden /> Budget, year plan and buy lists</li>
-                  <li><Check size={18} strokeWidth={3} aria-hidden /> Notes with checklists and drawings</li>
-                  <li><Check size={18} strokeWidth={3} aria-hidden /> Backup to a file</li>
-                </ul>
-              </div>
-              <div className="plan plan--plus" data-reveal style={delay(120)}>
-                <p className="plan__soon">Example only</p>
-                <h3>Plus</h3>
-                <p className="plan__price plan__price--blur" aria-label="Price to be announced">₱—/mo</p>
-                <ul>
-                  <li><Check size={18} strokeWidth={3} aria-hidden /> Everything in Free</li>
-                  <li><Check size={18} strokeWidth={3} aria-hidden /> Sync between two phones</li>
-                  <li><Check size={18} strokeWidth={3} aria-hidden /> Dark mode and more pups</li>
-                </ul>
-              </div>
+            <div className="plan plan--plus" data-reveal style={delay(120)}>
+              <p className="plan__soon">Example only</p>
+              <h3>Plus</h3>
+              <p className="plan__price plan__price--blur" aria-label="Price to be announced">₱—/mo</p>
+              <ul>
+                <li><Check size={18} strokeWidth={3} aria-hidden /> Everything in Free</li>
+                <li><Check size={18} strokeWidth={3} aria-hidden /> Sync between two phones</li>
+                <li><Check size={18} strokeWidth={3} aria-hidden /> Dark mode and more pups</li>
+              </ul>
             </div>
           </div>
         </section>
 
         <section className="download" id="download" aria-labelledby="download-title">
           <div className="download__card wrap" data-reveal>
-            <span className="download__blob download__blob--a" aria-hidden="true" />
-            <span className="download__blob download__blob--b" aria-hidden="true" />
-            <span className="download__logo"><Logo size={64} tone="white" /></span>
+            <span className="download__logo"><Logo size={60} tone="white" /></span>
             <h2 id="download-title" className="section-title">Try Kahel on your phone</h2>
             <p className="section-lede">
               Download the APK, open it, and allow your browser to install apps if Android asks. It takes about a
               minute.
             </p>
-            <a className="btn btn--dark" href={APK_URL} download onClick={downloaded}>
+            <a className="pill pill--dark pill--big" href={APK_URL} download onClick={downloaded}>
               <Download size={19} aria-hidden /> Download kahel.apk
             </a>
             <p className="download__note">Android 7 or newer. iPhone version later.</p>
@@ -335,7 +389,7 @@ export default function App() {
 
       <footer className="footer">
         <div className="wrap footer__row">
-          <span className="brand brand--dark">
+          <span className="brand">
             <Logo size={26} />
             <span>Kahel</span>
           </span>
