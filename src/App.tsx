@@ -20,8 +20,12 @@ import { Carousel } from './Carousel'
 import { SiteNav, StatsBar } from './Site'
 import { useStats } from './useStats'
 
-/** Where the APK lives. Drop the file from your EAS build into /public as kahel.apk, or paste the EAS link here. */
-const APK_URL = '/kahel.apk'
+/**
+ * Full link to the APK, set as VITE_APK_URL (in .env or Vercel). A GitHub release works well:
+ * https://github.com/<you>/<repo>/releases/latest/download/kahel.apk
+ * Left empty, the page shows "coming soon" instead of a link that would download the wrong thing.
+ */
+const APK_URL = (import.meta.env.VITE_APK_URL ?? '').trim()
 
 const chapters = [
   { t: VIDEO_START, label: 'Opening the app' },
@@ -379,10 +383,18 @@ export default function App() {
               Download the APK, open it, and allow your browser to install apps if Android asks. It takes about a
               minute.
             </p>
-            <a className="pill pill--dark pill--big" href={APK_URL} download onClick={downloaded}>
-              <Download size={19} aria-hidden /> Download kahel.apk
-            </a>
-            <p className="download__note">Android 7 or newer. iPhone version later.</p>
+            {APK_URL ? (
+              <a className="pill pill--dark pill--big" href={APK_URL} onClick={downloaded}>
+                <Download size={19} aria-hidden /> Download kahel.apk
+              </a>
+            ) : (
+              <span className="pill pill--dark pill--big pill--off" aria-disabled="true">
+                <Download size={19} aria-hidden /> Android download coming soon
+              </span>
+            )}
+            <p className="download__note">
+              {APK_URL ? 'Android 7 or newer. iPhone version later.' : 'The first test build is almost ready. Check back soon.'}
+            </p>
           </div>
         </section>
       </main>

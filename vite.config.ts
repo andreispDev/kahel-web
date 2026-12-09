@@ -54,7 +54,7 @@ function seoFiles(site: string): Plugin {
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
-  const site = (env.VITE_SITE_URL || 'https://kahel-web.vercel.app').replace(/\/$/, '')
+  const site = (env.VITE_SITE_URL || 'https://kahel-app-beta.vercel.app').replace(/\/$/, '')
   return {
     plugins: [react(), localStats(), seoFiles(site)],
     build: {

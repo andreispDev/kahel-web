@@ -1451,3 +1451,14 @@ li.is-done .mini__check {
     max-height: 260px;
   }
 }
+
+/* Download button before an APK link is set. */
+.download__card .pill--off {
+  background: rgba(30, 24, 20, 0.18);
+  color: rgba(30, 24, 20, 0.75);
+  box-shadow: inset 0 0 0 1.5px rgba(30, 24, 20, 0.35);
+  cursor: not-allowed;
+}
+.download__card .pill--off:hover {
+  transform: none;
+}
